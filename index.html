@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube-Style Observer Pattern</title>
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            background-color: #f9f9f9;
+        }
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+        .header {
+            background-color: #fff;
+            padding: 16px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+        }
+        .header h1 {
+            font-size: 24px;
+            margin: 0;
+            color: #030303;
+        }
+        .controls {
+            background-color: #fff;
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        input {
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex: 1;
+            min-width: 200px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #ff0000;
+            color: white;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        button:hover {
+            background-color: #cc0000;
+        }
+        .observers-section {
+            margin: 16px 0;
+        }
+        .observers-section h2 {
+            font-size: 18px;
+            margin: 0 0 12px;
+            color: #030303;
+        }
+        .observer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .observer-item {
+            background-color: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .observer-item span {
+            font-size: 14px;
+            color: #030303;
+        }
+        .notifications-section {
+            margin: 16px 0;
+        }
+        .notifications-section h2 {
+            font-size: 18px;
+            margin: 0 0 12px;
+            color: #030303;
+        }
+        .notification-list {
+            background-color: #fff;
+            padding: 16px;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="youtube.png" alt="Channel Icon">
+            <h1>Observer Channel</h1>
+        </div>
+        <div class="controls">
+            <input type="text" id="observerName" placeholder="Enter observer name">
+            <button onclick="subscribeObserver()">Subscribe</button>
+            <input type="text" id="message" placeholder="Post a new message">
+            <button onclick="sendNotification()">Notify</button>
+        </div>
+        <div class="observers-section">
+            <h2>Subscribers</h2>
+            <div id="observerList" class="observer-list"></div>
+        </div>
+        <div class="notifications-section">
+            <h2>Notifications</h2>
+            <div id="notificationList" class="notification-list"></div>
+        </div>
+    </div>
+
+    <script>
+        class Subject {
+            constructor() {
+                this.observers = [];
+            }
+
+            subscribe(observer) {
+                this.observers.push(observer);
+                updateObserverList();
+            }
+
+            unsubscribe(observer) {
+                this.observers = this.observers.filter(obs => obs !== observer);
+                updateObserverList();
+            }
+
+            notify(message) {
+                this.observers.forEach(obs => obs.update(message));
+            }
+        }
+
+        class Observer {
+            constructor(name) {
+                this.name = name;
+            }
+
+            update(message) {
+                const notificationList = document.getElementById('notificationList');
+                notificationList.innerHTML += `<div>${this.name} received: ${message}</div>`;
+            }
+        }
+
+        const subject = new Subject();
+
+        // Initialize example from provided code
+        const obs1 = new Observer("Student A");
+        const obs2 = new Observer("Student B");
+        subject.subscribe(obs1);
+        subject.subscribe(obs2);
+        subject.notify("New lesson updated!");
+
+        function subscribeObserver() {
+            const nameInput = document.getElementById('observerName');
+            const name = nameInput.value.trim();
+            if (name) {
+                const observer = new Observer(name);
+                subject.subscribe(observer);
+                nameInput.value = '';
+            }
+        }
+
+        function sendNotification() {
+            const messageInput = document.getElementById('message');
+            const message = messageInput.value.trim();
+            if (message) {
+                subject.notify(message);
+                messageInput.value = '';
+            }
+        }
+
+        function unsubscribeObserver(name) {
+            const observer = subject.observers.find(obs => obs.name === name);
+            if (observer) {
+                subject.unsubscribe(observer);
+            }
+        }
+
+        function updateObserverList() {
+            const observerList = document.getElementById('observerList');
+            observerList.innerHTML = '';
+            subject.observers.forEach(obs => {
+                const div = document.createElement('div');
+                div.className = 'observer-item';
+                div.innerHTML = `<span>${obs.name}</span><button onclick="unsubscribeObserver('${obs.name}')">Unsubscribe</button>`;
+                observerList.appendChild(div);
+            });
+        }
+
+        // Initial update of observer list
+        updateObserverList();
+    </script>
+</body>
+</html>
